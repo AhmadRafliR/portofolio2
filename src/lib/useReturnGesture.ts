@@ -14,9 +14,9 @@ export function useReturnGesture() {
     // ignore the tail of the gesture that launched the landing
     const armedAt = performance.now() + 900
     const back = () => {
-      const { arOpen, activeMission, surface } = useHud.getState()
+      const { arOpen, activeMission, surface, build } = useHud.getState()
       // AR and the mission brief use the wheel and arrow keys themselves
-      if (arOpen || activeMission) return
+      if (arOpen || activeMission || build !== 'off') return
       if (performance.now() <= armedAt || scrollY > 0) return
       // on the surface the wheel and arrows belong to the walk (SurfaceHud's buttons and Esc lift off)
       if (surface != null) return

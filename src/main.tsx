@@ -26,12 +26,16 @@ const webgl = (() => {
 if (!webgl) document.documentElement.classList.add('no-webgl')
 
 // Returning visitors (same session), reduced-motion users and no-WebGL devices go straight to the landing.
-if (!webgl || !shouldPlayIntro(REDUCED_MOTION)) {
+if (!webgl || !shouldPlayIntro(REDUCED_MOTION) || new URLSearchParams(location.search).has('build')) {
   live.landingIn = 1
   document.documentElement.style.setProperty('--landing', '1')
   document.documentElement.style.setProperty('--launch', '1')
   useHud.getState().setPhase('landing')
 }
+
+// The page arrives as a hologram and the crew builds it (src/build): keep the finished HUD hidden until then.
+const params = new URLSearchParams(location.search)
+if (webgl && !REDUCED_MOTION && !useHud.getState().lite && !params.has('nobuild')) document.documentElement.dataset.holo = 'wait'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

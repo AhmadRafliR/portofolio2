@@ -1,9 +1,12 @@
 import { create } from 'zustand'
 import type { Vector3 } from 'three'
 import type { MissionId } from '../data/missions'
+import { REDUCED_MOTION } from '../lib/device'
 
 export type Phase = 'intro' | 'landing'
 export type Tier = 'high' | 'mid' | 'low'
+/** The crew-rebuild show (src/build): off, flying in, touring, paused by the visitor, finished */
+export type BuildStatus = 'off' | 'scanning' | 'touring' | 'paused' | 'done'
 
 interface HudState {
   phase: Phase
@@ -34,6 +37,11 @@ interface HudState {
   fps: number
   tier: Tier
   toast: string | null
+  build: BuildStatus
+  /** bumps on every start so Replay remounts the show */
+  buildRun: number
+  startBuild: () => void
+  setBuild: (b: BuildStatus) => void
   setPhase: (p: Phase) => void
   setLandingIn: (v: number) => void
   launch: (fast?: boolean) => void
@@ -69,7 +77,7 @@ function readLite(): boolean {
   }
 }
 
-export const useHud = create<HudState>((set) => ({
+export const useHud = create<HudState>((set, get) => ({
   phase: 'intro',
   landingIn: 0,
   launched: false,
@@ -88,6 +96,16 @@ export const useHud = create<HudState>((set) => ({
   fps: 60,
   tier: 'high',
   toast: null,
+  build: 'off',
+  buildRun: 0,
+  startBuild: () => {
+    const s = get()
+    if (s.phase !== 'landing' || s.surface != null || s.arOpen) return
+    if (s.lite || REDUCED_MOTION || document.documentElement.classList.contains('no-webgl')) return s.showToast('Rebuild is off in Lite and reduced-motion modes.')
+    scrollTo({ top: 0, behavior: 'instant' })
+    set({ build: 'scanning', buildRun: s.buildRun + 1, activeMission: null, terminalOpen: false, hoverMission: null })
+  },
+  setBuild: (build) => set({ build }),
   setPhase: (phase) => set({ phase }),
   setLandingIn: (landingIn) => set({ landingIn }),
   launch: (fast = false) => set((s) => ({ launched: true, launchFast: s.launchFast || fast })),

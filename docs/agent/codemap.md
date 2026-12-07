@@ -14,13 +14,13 @@ One line per file: purpose · key exports · notes. `~L` = approximate line coun
 
 ## src/ (entry, state, data)
 
-- `src/main.tsx` ~40L — fonts + CSS import; initial `tier` from cores/touch; WebGL probe → `html.no-webgl`; skip intro → `setPhase('landing')`.
+- `src/main.tsx` ~40L — fonts + CSS import; initial `tier` from cores/touch; WebGL probe → `html.no-webgl`; skip intro → `setPhase('landing')`. Sets `html[data-holo=wait]` so the first landing starts as a hologram.
 - `src/App.tsx` ~80L — page composition (Scene, ArView lazy, IntroOverlay, scrim, dive, HUD, sections, overlays); mirrors state to `<html data-*>`.
 - `src/state/store.ts` ~155L — `useHud` zustand (phase, launch/return, brief, surface/walking, AR, terminal, lite→localStorage, gyro, fps, tier, toast) + `live` per-frame object. Types `Phase`, `Tier`.
 - `src/data/missions.ts` ~225L — `Mission` schema, `MissionId`, `ProbeModel`, `Category`, `MISSIONS` (8), `FIELD_RIGS`, `shotsFor`, `canFrame`, `MISSION_BY_ID`, `SURFACE_SITES`, `formatLatLon`, `neighbour`.
 - `src/data/profile.ts` ~13L — `PROFILE` (name, callsign, roles, tagline, campus, cv, links).
 - `src/data/record.ts` ~125L — `BIO`, `LOG`/`LogKind`, `CREW`, `ALSO_ON_DECK`, `ARSENAL`, `CONTACT`.
-- `src/styles.css` ~2010L — all CSS. Banners to grep: `canvas` · `shared panel / buttons` · `HUD chrome` · `hero` · `mission side panel` · `probe viewports` · `beacon + reticle labels` · `bottom dock` · `sections` · `intro overlay` · `responsive` · `intro: launch cue + contact` · `back to pilot` · `mission brief drawer` · `AR view` · `section nav` · `content sections` · `no WebGL` · `surface mode` · `dust-out` · `hotspot labels` · `Flight record in zero-g`. Tokens in `:root` at top.
+- `src/styles.css` ~2010L — all CSS. Banners to grep: `canvas` · `shared panel / buttons` · `HUD chrome` · `hero` · `mission side panel` · `probe viewports` · `beacon + reticle labels` · `bottom dock` · `sections` · `intro overlay` · `responsive` · `intro: launch cue + contact` · `back to pilot` · `mission brief drawer` · `AR view` · `section nav` · `content sections` · `no WebGL` · `surface mode` · `dust-out` · `hotspot labels` · `Flight record in zero-g` · `crew rebuild`. Tokens in `:root` at top.
 
 ## src/intro/
 
@@ -61,6 +61,13 @@ One line per file: purpose · key exports · notes. `~L` = approximate line coun
 - `src/hud/SurfaceHud.tsx` ~105L — landing-site panel (brief, next site, lift off, distance/heading), phone hold-to-walk pad, Esc → `takeOff`.
 - `src/hud/Chrome.tsx` ~70L — `StatusDock` (Opportunity mascot, Lite toggle, FPS, terminal), `Toast`, `Credits` (footer, NASA disclaimer, replay intro).
 - `src/hud/Socials.tsx` ~30L — `Socials`: GitHub/LinkedIn/WhatsApp icon buttons.
+
+## src/build/ (lazy chunk — crew rebuild, see `plan.md`)
+
+- `src/build/BuildTour.tsx` ~220L — default export: scan → swarm → auto-scroll → ring finale; toolbar `.build-bar` (pause, speed, sound, Go live/Replay, Esc).
+- `src/build/layers.ts` ~70L — `scanLayers`, `revealLayer`, `clearLayers`; marks elements with `data-bl` / `data-bl-done` (not classes: React would drop them).
+- `src/build/swarm.ts` ~110L — `Agent`, `spawnAgent`, `tickAgent`, `ringAgent`, `COLORS`.
+- `src/build/overlay.ts` ~95L — canvas `draw()`: blueprint outlines, guide/ruler, selection handles + size badge, I-beam, cursors.
 
 ## src/ar/ (lazy chunk)
 

@@ -55,6 +55,10 @@ try {
     await page.mouse.wheel(0, 300)
     await page.waitForFunction(() => document.documentElement.dataset.phase === 'landing', null, { timeout: 120000 }) // headless software GL runs ~3 fps
     check('scroll launches the landing', true)
+    await page.waitForSelector('.build-bar', { timeout: 30000 })
+    check('rebuild: the first landing starts as a hologram', true)
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.build-bar', { state: 'detached', timeout: 10000 })
     check('mission panel shows 4 missions', (await page.locator('.mission-row').count()) === 4)
 
     await page.locator('.mission-row').nth(1).click()
@@ -115,7 +119,7 @@ try {
   {
     const { ctx, page, errors } = await session({ width: 390, height: 844 }, true)
     await page.addInitScript(() => sessionStorage.setItem('rafli.intro.seen', '1'))
-    await page.goto(BASE)
+    await page.goto(`${BASE}/?nobuild`)
     await page.waitForSelector('.pilot', { timeout: 15000 })
     await page.waitForTimeout(2500)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -127,11 +131,25 @@ try {
     await ctx.close()
   }
 
+  // ---------- crew rebuild ----------
+  {
+    const { ctx, page, errors } = await session({ width: 1440, height: 900 }, false)
+    await page.goto(`${BASE}/?build`)
+    await page.waitForSelector('.build-bar', { timeout: 20000 })
+    await page.waitForFunction(() => document.querySelectorAll('[data-bl]').length > 50, null, { timeout: 20000 })
+    check('rebuild: ?build turns the page into layers', true, `${await page.locator('[data-bl]').count()} layers`)
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.build-bar', { state: 'detached', timeout: 10000 })
+    check('rebuild: Esc hands the page back', (await page.locator('[data-bl]').count()) === 0)
+    check('rebuild: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+    await ctx.close()
+  }
+
   // ---------- OG image ----------
   if (process.argv.includes('--og')) {
     const { ctx, page } = await session({ width: 1200, height: 630 }, false)
     await page.addInitScript(() => sessionStorage.setItem('rafli.intro.seen', '1'))
-    await page.goto(BASE)
+    await page.goto(`${BASE}/?nobuild`)
     await page.waitForTimeout(6000)
     await sharp(await page.screenshot({ type: 'png' })).jpeg({ quality: 82 }).toFile('public/og.jpg')
     console.log('wrote public/og.jpg')

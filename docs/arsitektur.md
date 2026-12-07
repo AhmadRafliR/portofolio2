@@ -42,6 +42,7 @@ Susunan lengkap ada di `src/App.tsx`.
 | `tier: 'high'\|'mid'\|'low'`, `fps` | Kualitas adaptif |
 | `gyroEnabled`, `orientation`, `pointer` | Input parallax (orientation/pointer di-throttle untuk tampilan) |
 | `toast` | Pesan singkat, hilang otomatis 3,6 dtk |
+| `build`, `buildRun` | Crew rebuild: `off \| scanning \| touring \| paused \| done`; `buildRun` me-remount untuk Replay. Dicerminkan ke `html[data-build]`; `html[data-holo=wait]` (dipasang `main.tsx`) menyembunyikan HUD sampai layer dipindai |
 
 Aturan penting di action:
 - `setActive(id)` saat **di orbit** membatalkan pendaratan (`surface: null`); saat **berjalan** brief dibuka di atas medan.
@@ -92,7 +93,7 @@ Scene menulis ke `document.documentElement`, CSS yang bereaksi:
 
 ## Code splitting
 
-`React.lazy`: `ArView` (chunk sendiri) dan `SurfaceWalk`. Model `.glb` & tekstur dimuat saat dibutuhkan. Bundle utama
+`React.lazy`: `ArView`, `BuildTour` (chunk sendiri) dan `SurfaceWalk`. Model `.glb` & tekstur dimuat saat dibutuhkan. Bundle utama
 didominasi three + R3F (~390 KB gzip); `vite.config.ts` menaikkan `chunkSizeWarningLimit` ke 1400 KB.
 
 ## Vite config

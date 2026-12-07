@@ -92,7 +92,19 @@ Isi dari `src/data/record.ts` dan `profile.ts`.
 `hud/Terminal.tsx` — embedded di section #terminal dan overlay (`/`). Riwayat `↑/↓`, `Tab` completion, `Esc` tutup overlay.
 
 Perintah: `help` `whoami` `status` `objective` `missions` `open <m-01…m-08>` `skills` `contact` `cv` `ar`
-`sample bennu` (buka M-06) `pilot` `clear` `exit`.
+`sample bennu` (buka M-06) `rebuild` `pilot` `clear` `exit`.
+
+## Crew rebuild (kawanan kursor)
+
+`src/build/` — kursor berwarna membangun ulang HUD layer demi layer (wireframe → jadi) sambil halaman bergulir sendiri,
+diakhiri formasi cincin. Durasi ±25 dtk pada 1x.
+
+- Autoplay: sekali tiap halaman dimuat, pada landing pertama (setelah intro bila ada). Halaman tidak pernah tampil jadi
+  dulu: HUD muncul sebagai wireframe dan Mars sebagai hologram, baru utuh setelah semua layer selesai. `?nobuild` mematikan.
+- Ulangi: tombol `REBUILD` di dock, perintah terminal `rebuild`, atau URL `?build` (melewati intro).
+- Toolbar: `Touring/Tour` (jeda/lanjut), `1x/2x/4x`, suara (default mati), `✕`; setelah selesai `Go live` / `Replay`.
+- Scroll/sentuh/panah menjeda tur; bagian yang terlihat langsung jadi. `Esc` menutup.
+- Mati di Lite mode, `prefers-reduced-motion`, tanpa WebGL, mode permukaan, dan AR. Membuka brief/terminal/AR menutupnya.
 
 ## 8. Mode ringan & fallback
 

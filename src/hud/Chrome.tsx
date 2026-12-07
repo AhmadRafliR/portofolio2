@@ -20,6 +20,9 @@ export function StatusDock() {
         LITE {lite ? 'ON' : 'OFF'}
       </button>
       <span className="hide-sm">MISSIONS {MISSIONS.length}</span>
+      <button type="button" className="dock-lite dock-rebuild" onClick={() => useHud.getState().startBuild()} title="Watch a crew of cursors rebuild this page">
+        REBUILD
+      </button>
       <button type="button" className="dock-term hide-sm" onClick={() => useHud.getState().setTerminal(true)} title="Terminal (press /)">
         &gt;_ Terminal
       </button>

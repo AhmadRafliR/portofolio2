@@ -13,7 +13,7 @@ need. `docs/agent/codemap.md` describes every source file in one line; `src/styl
 | | |
 |---|---|
 | dev | `npm run dev` (:5173) · phone/HTTPS on LAN: `npm run dev:phone` |
-| verify | `npm run build` (tsc strict + vite) then `npm run smoke` (18 Playwright checks on `dist/`, needs system Chrome/Edge) |
+| verify | `npm run build` (tsc strict + vite) then `npm run smoke` (22 Playwright checks on `dist/`, needs system Chrome/Edge) |
 | docs check | `npm run docs:check` (every file in `src/` + `scripts/` must appear in `docs/agent/codemap.md`) |
 | assets | `assets:copy` · `assets:models` · `assets:portrait` · `assets:shots` (see `docs/aset.md`) |
 
@@ -36,6 +36,7 @@ No unit tests, no ESLint/Prettier. Windows dev machine; scripts are Node ESM.
 | Walkable surface | `src/surface/` (`sites.ts` = data/placement, `SurfaceWalk.tsx` = scene, `terrain*.ts` = mesh) |
 | Surface HUD / landing panel | `src/hud/SurfaceHud.tsx` |
 | AR View | `src/ar/ArView.tsx` (lazy) |
+| Crew rebuild (cursor swarm) | `src/build/` (lazy) |
 | Terminal commands | `src/hud/Terminal.tsx` `run()` + `COMMANDS` |
 | Mission brief drawer | `src/hud/MissionDetail.tsx` |
 | SEO / meta / OG / JSON-LD | `index.html` |

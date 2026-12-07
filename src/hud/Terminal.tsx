@@ -6,7 +6,7 @@ import { useHud } from '../state/store'
 
 type Line = { kind: 'in' | 'out' | 'err'; text: ReactNode }
 
-const COMMANDS = ['help', 'whoami', 'status', 'objective', 'missions', 'open', 'skills', 'contact', 'cv', 'ar', 'sample', 'pilot', 'clear', 'exit']
+const COMMANDS = ['help', 'whoami', 'status', 'objective', 'missions', 'open', 'skills', 'contact', 'cv', 'ar', 'sample', 'rebuild', 'pilot', 'clear', 'exit']
 
 const BOOT: Line[] = [{ kind: 'out', text: 'RAFLI-OS uplink ready. Type `help` for commands.' }]
 
@@ -18,7 +18,7 @@ function run(raw: string, overlay: boolean): Line[] | 'clear' {
       return []
     case 'help':
       return [
-        { kind: 'out', text: 'whoami · status · objective · missions · open <m-01…m-08> · skills · contact · cv · ar · sample bennu · pilot · clear' + (overlay ? ' · exit' : '') },
+        { kind: 'out', text: 'whoami · status · objective · missions · open <m-01…m-08> · skills · contact · cv · ar · sample bennu · rebuild · pilot · clear' + (overlay ? ' · exit' : '') },
       ]
     case 'whoami':
       return [{ kind: 'out', text: 'ahmad_rafli — full stack developer | ui/ux explorer | engineering student' }]
@@ -57,6 +57,9 @@ function run(raw: string, overlay: boolean): Line[] | 'clear' {
       if ((args[0] ?? '').toLowerCase() !== 'bennu') return [{ kind: 'err', text: 'usage: sample bennu' }]
       s.setActive('m-06')
       return [{ kind: 'out', text: 'sample acquired: Bennu → porous media → HMS Simulation (M-06).' }]
+    case 'rebuild':
+      s.startBuild()
+      return [{ kind: 'out', text: 'calling the crew…' }]
     case 'pilot':
       s.returnToPilot()
       return [{ kind: 'out', text: 'returning to the pilot portrait…' }]

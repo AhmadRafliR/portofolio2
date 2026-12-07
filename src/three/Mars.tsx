@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
-import { AdditiveBlending, Color, FrontSide, SRGBColorSpace, ShaderMaterial, Vector2, Vector3, type Group, type Mesh, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms } from 'three'
+import { AdditiveBlending, Color, FrontSide, SRGBColorSpace, ShaderMaterial, Vector2, Vector3, type Group, type Mesh, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms, type MeshBasicMaterial } from 'three'
 import { live, useHud } from '../state/store'
 import { SURFACE_SITES } from '../data/missions'
 import { MARS_TILT, useLayout } from './layout'
@@ -94,6 +94,9 @@ export function Mars() {
     [detail],
   )
   const hover = useRef(false)
+  /** 0..1: how holographic the planet is while the crew rebuilds the page */
+  const holo = useRef(document.documentElement.dataset.holo ? 1 : 0)
+  const wire = useRef<Mesh>(null)
   const events = {
     onPointerMove: (e: ThreeEvent<PointerEvent>) => {
       const over = canLand() && !(e.nativeEvent.target as HTMLElement | null)?.closest?.(HUD_SELECTOR)
@@ -132,13 +135,21 @@ export function Mars() {
     [],
   )
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const k = live.landingIn
+    const { build } = useHud.getState()
+    const building = document.documentElement.dataset.holo === 'wait' || build === 'scanning' || build === 'touring' || build === 'paused'
+    holo.current += ((building ? 1 : 0) - holo.current) * Math.min(1, delta * 3)
+    const h = holo.current < 0.005 ? 0 : holo.current
+    if (wire.current) {
+      wire.current.visible = h * k > 0.001
+      ;(wire.current.material as MeshBasicMaterial).opacity = 0.35 * h * k
+    }
     if (spin.current) spin.current.rotation.y = live.marsSpin
     if (body.current) {
       const mat = body.current.material as MeshStandardMaterial
-      mat.opacity = k
-      mat.transparent = k < 1
+      mat.opacity = k * (1 - 0.8 * h)
+      mat.transparent = mat.opacity < 1
       body.current.visible = k > 0.001
     }
     // from the ground the teal orbital rim turns into a low, dusty butterscotch haze
@@ -155,6 +166,10 @@ export function Mars() {
           <mesh ref={body} renderOrder={1} {...events}>
             <sphereGeometry args={[1, tier === 'low' ? 64 : tier === 'mid' ? 96 : 128, tier === 'low' ? 32 : tier === 'mid' ? 64 : 96]} />
             <meshStandardMaterial map={map} normalMap={normal} normalScale={new Vector2(0.9, 0.9)} roughness={1} metalness={0} transparent opacity={0} onBeforeCompile={addDetail} />
+          </mesh>
+          <mesh ref={wire} scale={1.004} visible={false} renderOrder={2}>
+            <sphereGeometry args={[1, 36, 24]} />
+            <meshBasicMaterial color="#00d9ff" wireframe transparent opacity={0} depthWrite={false} />
           </mesh>
           <SurfaceSites wide={layout.wide} />
         </group>

@@ -2010,3 +2010,114 @@ html[data-surface='on'] .scroll-cue {
     animation: none;
   }
 }
+
+/* ---------- crew rebuild ---------- */
+[data-bl='text'] {
+  clip-path: inset(-20% 100% -20% -4%);
+}
+[data-bl='text'][data-bl-done] {
+  clip-path: inset(-20% -4% -20% -4%);
+  transition: clip-path var(--bl-dur) steps(24);
+}
+[data-bl='media'] {
+  opacity: 0.08;
+  filter: blur(9px) saturate(0);
+}
+[data-bl='media'][data-bl-done] {
+  opacity: 1;
+  filter: none;
+  transition: opacity var(--bl-dur), filter var(--bl-dur);
+}
+[data-bl='control'] {
+  opacity: 0 !important;
+}
+[data-bl='control'][data-bl-done] {
+  opacity: 1 !important;
+  transition: opacity var(--bl-dur);
+}
+[data-bl='box']:not([data-bl-done]) {
+  background: rgba(95, 165, 255, 0.07) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+/* before the crew arrives: nothing finished may flash by, and Mars forms as a hologram (--launch: intro portrait stays natural) */
+html[data-holo='wait'] .page {
+  opacity: 0;
+}
+/* if the chunk never loads, give the page back */
+html[data-holo='wait'][data-phase='landing'] .page {
+  animation: holo-failsafe 0s 8s forwards;
+}
+@keyframes holo-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+.scene {
+  transition: filter 1.2s;
+}
+html[data-holo='wait'] .scene {
+  filter: sepia(var(--launch)) hue-rotate(calc(var(--launch) * 160deg)) saturate(calc(1 + var(--launch) * 2));
+}
+html[data-build='on'] .scene {
+  filter: sepia(1) hue-rotate(160deg) saturate(3);
+}
+.build-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  pointer-events: none;
+}
+.build-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 16px);
+  padding: 8px 12px;
+  background: var(--panel-solid);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.build-bar button {
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  cursor: pointer;
+}
+.build-bar button.primary {
+  border-color: var(--hud);
+  background: var(--hud);
+  color: var(--bg);
+}
+.build-bar progress {
+  width: 90px;
+  height: 4px;
+  accent-color: var(--hud);
+}
+.build-dots {
+  display: flex;
+}
+.build-dots i {
+  width: 10px;
+  height: 10px;
+  margin-left: -3px;
+  border-radius: 50%;
+}
+@media (max-width: 640px) {
+  .build-dots,
+  .build-bar progress {
+    display: none;
+  }
+  .build-bar {
+    gap: 6px;
+    font-size: 11px;
+  }
+}
